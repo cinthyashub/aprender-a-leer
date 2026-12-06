@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aprender a leer: estudio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Nunito:wght@400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm teacher's study kit, playful but exact.
+   IDEA: a magnetic letter board (the book's "letras móviles").
+   PICTURE: letter tiles LEER -> READ, then the working tools; the user's brain drawing for the map.
+   COLOUR and TYPE: the book cover's pink-red and leaf green on deep ink; Baloo 2 tiles, Nunito text.
+   LAYOUT: modest title + tile board, tabs, one tool at a time in a calm column. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8ef,#121a15);--card:light-dark(#ffffff,#1c2620);--ink:light-dark(#1a2a20,#e8f0e6);--soft:light-dark(#4d5e52,#a9b9ac);--pink:#e2245a;--leaf:light-dark(#b6d98d,#5f8a3c);--leafd:light-dark(#3f6b22,#b6d98d);--line:light-dark(#d9e5cf,#2c3a31);--tint:light-dark(#fdeef2,#2a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tile{font-family:"Baloo 2",Nunito,sans-serif}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;font-weight:800}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1080px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--leaf)}
+.hero .band{display:grid;gap:14px;justify-items:start}
+.logo{display:inline-flex;align-items:baseline;gap:4px;background:#FCF6F3;border-radius:999px;padding:6px 18px 8px;box-shadow:0 3px 10px #0002}
+.logo .c{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:20px;color:#4A1E36}
+.logo .h{font-family:"Great Vibes",cursive;font-size:28px;color:#9C3D63;line-height:1}
+.logo .d{width:7px;height:7px;border-radius:50%;background:#D4A24C;align-self:center;margin-left:2px}
+.board{display:flex;gap:clamp(6px,1.5vw,12px);flex-wrap:wrap;align-items:center;cursor:pointer;margin-top:6px}
+.tile{width:clamp(52px,12vw,88px);aspect-ratio:1;display:grid;place-items:center;font-size:clamp(32px,7.5vw,58px);font-weight:800;border-radius:14px;color:#fff;background:var(--pink);box-shadow:0 6px 0 #9b1239,0 10px 18px #0003;animation:pop .55s cubic-bezier(.3,1.6,.5,1) both,hop 2.4s ease-in-out .6s infinite}
+.tile.en{background:#D4A24C;color:#4A1E36;box-shadow:0 6px 0 #a3792f,0 10px 18px #0003}
+@keyframes pop{from{transform:translateY(-30px) rotate(var(--r)) scale(.6);opacity:0}to{transform:translateY(0) rotate(var(--r)) scale(1);opacity:1}}
+@keyframes hop{0%,60%,100%{transform:translateY(0) rotate(var(--r))}30%{transform:translateY(-14px) rotate(calc(var(--r) * -1))}}
+.arrow{font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(24px,4vw,32px);font-weight:800;color:#13201a;padding:0 6px}
+.hero h1{font-size:clamp(44px,8vw,72px);line-height:1;margin:6px 0 0;color:#13201a;font-weight:800}
+.author{font-family:"Baloo 2",Nunito,sans-serif;font-size:clamp(22px,3vw,28px);font-weight:600;color:#13201a;margin:-6px 0 0;line-height:1.1}
+.tagline{margin:4px 0 0;font-family:"Dancing Script",cursive;font-size:clamp(22px,3vw,28px);font-weight:700;line-height:1.3;color:#13201a;max-width:60ch}
+</style>
+<header class="hero"><div class="band">
+  <div class="logo" aria-label="Cinthya’s Hub"><span class="c">Cinthya’s</span><span class="h">Hub</span><span class="d" aria-hidden="true"></span></div>
+  <div class="board" id="board" role="button" tabindex="0" aria-label="Fichas LEER y READ. Toca para cambiarlas"></div>
+  <h1>Aprender a leer</h1>
+  <p class="author">Stanislas Dehaene</p>
+  <p class="tagline">A helpful summary for you to understand it better.<br><span lang="es">Un resumen útil para que lo entiendas mejor.</span></p>
+</div></header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .band{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px}
+nav button[aria-selected=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+section[hidden]{display:none}
+.lead{color:var(--soft);margin:0 0 16px;max-width:70ch}
+h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{font-size:14px;color:var(--soft);font-weight:800}
+</style>
+<nav><div class="band" role="tablist">
+  <button role="tab" data-t="learn" aria-selected="true">1. Entiende primero</button>
+  <button role="tab" data-t="brain" aria-selected="false">2. Mapa del cerebro</button>
+  <button role="tab" data-t="vocab" aria-selected="false">3. Vocabulario</button>
+  <button role="tab" data-t="quiz" aria-selected="false">4. Quiz ES / EN</button>
+</div></nav>
+
+<main>
+<style>
+.lgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.steps{display:grid;gap:6px;position:sticky;top:84px}
+.steps button{text-align:left;font-weight:700;font-size:15px;min-height:40px;padding:6px 12px}
+.steps button[aria-current=true]{border-color:var(--pink);color:var(--pink)}
+@media(max-width:800px){.lgrid{grid-template-columns:1fr}.steps{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}.steps button{flex:none}}
+.lesson{scroll-margin-top:90px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.lesson h3{font-size:clamp(24px,3.4vw,30px);line-height:1.15;margin:0 0 4px}
+.pg{display:inline-block;font-size:13px;font-weight:800;color:var(--leafd);margin-bottom:12px}
+.lesson p{margin:0 0 12px;max-width:68ch}
+.ex2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.ex2>div{border-radius:14px;padding:14px 16px;background:var(--bg);border:2px solid var(--line)}
+.ex2 b{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.ex2 .big{display:block;font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;font-weight:800;line-height:1.25}
+.aula{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.aula>div{border-radius:14px;padding:14px 16px;background:var(--tint)}
+.aula b{display:block;color:var(--pink);font-size:14px;margin-bottom:4px}
+@media(max-width:600px){.ex2,.aula{grid-template-columns:1fr}}
+.ladder{display:grid;gap:8px;margin:14px 0}
+.ladder div{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.ladder strong{font-family:"Baloo 2",Nunito,sans-serif;font-size:18px}
+@media(max-width:600px){.ladder div{grid-template-columns:1fr}}
+.gr{display:grid;gap:10px;margin:14px 0}
+.gr div{display:grid;grid-template-columns:170px auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:2px solid var(--line)}
+.gr .sym{display:flex;gap:6px}
+.gr .sym span{min-width:44px;height:48px;padding:0 8px;display:grid;place-items:center;border-radius:10px;background:var(--pink);color:#fff;font-size:24px;font-weight:800;font-family:"Baloo 2",Nunito,sans-serif}
+@media(max-width:600px){.gr div{grid-template-columns:1fr}}
+.lnav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+</style>
+<section id="learn" class="band">
+  <h2>Entiende primero</h2>
+  <p class="lead">Once ideas del libro, explicadas despacio y con ejemplos en español y en inglés. Cada una indica las páginas del libro, para que leas esa parte en tu PDF, y termina con qué hacer en clase si enseñas lengua en español o inglés.</p>
+  <div class="lgrid">
+    <div class="steps" id="steps"></div>
+    <article class="lesson" id="lesson" aria-live="polite"></article>
+  </div>
+</section>
+
+<style>
+.bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.bgrid{grid-template-columns:1fr}}
+.fig{background:#fff;border:2px solid var(--line);border-radius:20px;padding:8px;position:relative}
+.fig .wrap{position:relative}
+.fig img{width:100%;height:auto;display:block}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{cursor:pointer}
+.spot circle{stroke:#fff;stroke-width:8}
+.spot.on circle{stroke:#1a2a20;stroke-width:12}
+.cap{font-size:13px;color:#4d5e52;padding:6px 8px 2px}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:14px 8% 22px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track::after{content:"";flex:0 0 1px;margin-left:calc(8% - 14px)}
+.rcard{flex:0 0 84%;scroll-snap-align:center;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 8px 0 var(--line),0 12px 22px #0002;opacity:.5;transform:scale(.92);transition:opacity .4s,transform .4s,border-color .4s;cursor:pointer}
+.rcard.on{opacity:1;transform:scale(1);border-color:var(--pink);cursor:default}
+.rcard .tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--pink);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.rcard .tag.r{background:#D4A24C;color:#4A1E36}
+.rcard h3{margin:0 0 2px;font-size:23px;line-height:1.15}
+.rcard .en{color:var(--leafd);font-weight:800;margin:0 0 8px}
+.rcard p{margin:0;font-size:15.5px;line-height:1.5}
+.rctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots button{width:12px;height:12px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--line);transition:width .3s}
+.dots button.on{background:var(--pink);width:26px;border-radius:6px}
+</style>
+<section id="brain" class="band" hidden>
+  <h2>Mapa del cerebro que lee</h2>
+  <p class="lead">El cerebro visto desde el lado izquierdo: la frente queda a la izquierda y la nuca a la derecha. Toca un número del cerebro o pasa las tarjetas del carrusel: cuando aparece una ruta, el camino se dibuja en el cerebro. Es un dibujo aproximado: las zonas reales son más pequeñas y sus bordes no son exactos.</p>
+  <div class="bgrid">
+    <div class="fig"><div class="wrap"><img src="brain.webp" alt="Dibujo de un cerebro visto de lado, con el lóbulo temporal en amarillo y el cerebelo en morado" width="1152" height="768"><svg viewBox="0 0 1536 1024" id="bsvg" role="group" aria-label="Zonas de lectura"></svg></div><div class="cap">Frente ← → Nuca (la información de los ojos llega por detrás)</div></div>
+    <div class="bside">
+      <div class="track" id="track" aria-label="Carrusel de zonas y rutas del cerebro"></div>
+      <div class="rctl"><button id="rPrev" aria-label="Tarjeta anterior">◀</button><span class="pill" id="rNum"></span><button id="rNext" aria-label="Tarjeta siguiente">▶</button></div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+</section>
+
+
+<style>
+.vtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.vtools input{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 240px}
+.vtools input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:4px 12px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vgroup h3{font-size:22px;margin:22px 0 10px}
+.vlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.vlist{grid-template-columns:1fr}}
+.v{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 18px}
+.v .w{font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;font-weight:800;line-height:1.15}
+.v .e{color:var(--leafd);font-weight:800;margin-bottom:6px}
+.v p{margin:0 0 8px}
+.v .x{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:15px}
+.v .x div{border-radius:10px;padding:8px 10px}
+.v .x .es{background:light-dark(#fde3ea,#3a1a24);border-left:4px solid var(--pink)}
+.v .x .en{background:light-dark(#f8ecd2,#33291a);border-left:4px solid #D4A24C}
+.v .x b{display:block;font-size:12px}
+.v .x .es b{color:var(--pink)}.v .x .en b{color:light-dark(#8a6420,#e6c07a)}
+.v .w{display:flex;gap:10px;align-items:baseline}
+.v .n{flex:none;min-width:30px;height:30px;padding:0 6px;border-radius:9px;background:var(--leaf);color:#13201a;display:inline-grid;place-items:center;font-size:16px;font-weight:800}
+@media(max-width:420px){.v .x{grid-template-columns:1fr}}
+.empty{color:var(--soft)}
+</style>
+<section id="vocab" class="band" hidden>
+  <h2>Vocabulario importante</h2>
+  <p class="lead">Los términos clave del libro y del taller de phonics, en español y en inglés, con un ejemplo en cada idioma. Busca una palabra en cualquiera de los dos idiomas o filtra por tema.</p>
+  <div class="vtools"><input id="vq" type="search" placeholder="Buscar: rima, phoneme, dislexia…" aria-label="Buscar en el vocabulario"><span class="pill" id="vn"></span></div>
+  <div class="chips" id="vchips"></div>
+  <div id="vbox"></div>
+</section>
+
+<style>
+.q{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:24px;margin:14px 0}
+.q h3{margin:0 0 14px;font-size:21px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;font-weight:600}
+.opts .ok{background:var(--leaf);border-color:var(--leafd);color:#13201a}
+.opts .no{border-color:var(--pink);color:var(--pink)}
+.exp{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg);display:none}
+.exp.on{display:block}
+.big{font-family:"Baloo 2",Nunito,sans-serif;font-size:44px;font-weight:800;color:var(--pink)}
+</style>
+<section id="quiz" class="band" hidden>
+  <h2>Quiz bilingüe</h2>
+  <p class="lead">Las mismas preguntas en español o en inglés. Hazlo primero en español y después en inglés, para practicar el vocabulario del taller.</p>
+  <div class="row"><button id="qLang">Switch to English</button><span class="pill" id="qScore"></span></div>
+  <div id="qBox"></div>
+</section>
+
+</main>
+
+<style>footer{color:var(--soft);font-size:14px}</style>
+<footer class="band">Basado en Stanislas Dehaene (dir.), <em>Aprender a leer. De las ciencias cognitivas al aula</em>, Siglo XXI, 2015, y David A. Kilpatrick, <em>Equipped for Reading Success</em>, 2016. Las páginas citadas son las de la edición en español.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Tiles */
+const board=$('#board');let en=false;
+const paint=()=>{const a=en?['R','E','A','D']:['L','E','E','R'];board.innerHTML=a.map((c,i)=>`<div class="tile${en?' en':''}" style="--r:${i%2?3:-3}deg;animation-delay:${i*.08}s,${.6+i*.15}s">${c}</div>`).join('')};
+paint();const tg=()=>{en=!en;paint()};board.addEventListener('click',()=>{tg();if(auto){clearInterval(auto);auto=setInterval(tg,4000)}});
+let auto=matchMedia('(prefers-reduced-motion: reduce)').matches?0:setInterval(tg,4000);
+board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
+
+/* Tabs */
+const ids=['learn','brain','vocab','quiz'];
+const tabs=[...document.querySelectorAll('[role=tab]')];
+const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t)};
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)}));
+const fromHash=()=>{const h=location.hash.slice(1);if(ids.includes(h))show(h)};
+window.addEventListener('hashchange',fromHash);fromHash();
+
+/* Learn: H = custom html blocks (fixed text, written here) */
+const X=(es,en)=>`<div class="ex2"><div><b>Español</b>${es}</div><div><b>English</b>${en}</div></div>`;
+const A=(es,en)=>`<div class="aula"><div><b>En tu clase de español</b>${es}</div><div><b>In your English class</b>${en}</div></div>`;
+const LS=[
+{t:'Leer es descifrar un código',pg:'Libro: págs. 21 y 28–32',h:`
+<p>La escritura es como un código secreto: guarda los sonidos de una lengua en marcas sobre el papel. Para leer hay que aprender a descifrarlo. Por eso Dehaene dice que un buen lector es un descifrador experto.</p>
+<p>Hablar es natural: un bebé aprende su lengua solo, escuchando. Leer no es natural: la escritura existe hace apenas unos 5000 años, muy poco para que el cerebro haya desarrollado circuitos propios para leer. Cada niño tiene que adaptar circuitos que ya tiene, y eso requiere enseñanza.</p>
+<p>Antes de leer, el niño ya usa los sonidos de su lengua muy bien, pero sin saberlo. Dehaene lo resume así: el niño sabe, pero no sabe que sabe. Por ejemplo, sin darnos cuenta cambiamos sonidos al hablar rápido:</p>
+${X('<span class="big">«dos casas»</span> lo decimos casi como «dojkasas»','<span class="big">«ten bikes»</span> we say it almost like «tem bikes»')}
+<p>Aprender a leer es volver conscientes esos sonidos para poder unirlos con letras.</p>
+${A('Antes de enseñar letras, juega con los sonidos en voz alta: rimas, trabalenguas, adivinanzas.','Your students already "know" Spanish sounds without thinking. In English they have neither the sounds nor the words yet, so lots of listening and speaking comes before and alongside phonics.')}`},
+{t:'Granularidad: el tamaño de cada pieza',pg:'Libro: págs. 21–23 (figura 1)',h:`
+<p>Granularidad significa <strong>qué tamaño de sonido representa cada símbolo</strong> de una escritura. Piensa en piezas de Lego: algunas escrituras usan piezas grandes (una palabra entera), otras medianas (una sílaba) y otras pequeñas (un solo sonido).</p>
+<p>Mira cómo se escribe el mismo animal en tres sistemas:</p>
+<div class="gr">
+<div><strong>Pieza grande: la palabra</strong><span class="sym"><span>猫</span></span><span>Chino: un solo símbolo significa «gato» completo.</span></div>
+<div><strong>Pieza mediana: la sílaba</strong><span class="sym"><span>ね</span><span>こ</span></span><span>Japonés hiragana: «ne-ko» = gato. Un símbolo por sílaba.</span></div>
+<div><strong>Pieza pequeña: el fonema</strong><span class="sym"><span>g</span><span>a</span><span>t</span><span>o</span></span><span>Español: cuatro letras para cuatro sonidos. El inglés también usa piezas pequeñas: c-a-t.</span></div>
+</div>
+<p>El español y el inglés tienen la <strong>misma granularidad</strong>: los dos son alfabetos, donde cada letra o grupo de letras representa un sonido. Lo que los diferencia es la transparencia, que es la idea siguiente.</p>
+${A('Tus alumnos necesitan entender que cada letra es una pieza de sonido y que las palabras se arman con esas piezas.','Same principle in English: words are built from sound pieces. Children who already read in Spanish bring this idea with them, and that helps.')}`},
+{t:'Transparencia: ¿la letra siempre suena igual?',pg:'Libro: págs. 22–24',h:`
+<p>Una escritura es <strong>transparente</strong> cuando cada letra suena casi siempre igual, y <strong>opaca</strong> cuando una letra puede sonar de muchas formas. El español es muy transparente; el inglés es de los más opacos.</p>
+${X('La letra <span class="big">a</span> suena igual en <strong>casa, mapa, pala, árbol</strong>.','The letter <span class="big">a</span> sounds different in <strong>cat, cake, car, was, about</strong>.')}
+<p>Por eso los niños que aprenden a leer en español leen alrededor del 95% de las palabras al terminar primer grado, mientras que en inglés el proceso toma varios años más. En español casi solo hay que aprender las reglas letra-sonido; en inglés, además, hay que aprender muchas excepciones.</p>
+${A('Se puede enseñar todo el código en un año. Las dificultades están en reglas como c/qu, g/gu y en la h muda, más que en las excepciones.','Plan a longer scope and sequence across several years. Teach openly that one letter can have several sounds and that one sound can have several spellings: /k/ = c, k, ck.')}`},
+{t:'Fonema y grafema',pg:'Libro: págs. 21–27 (figura 2)',h:`
+<p>Un <strong>fonema</strong> es el sonido más pequeño que cambia una palabra: /p/ y /b/ son fonemas distintos porque «pala» y «bala» significan cosas distintas.</p>
+<p>Un <strong>grafema</strong> es la letra o el grupo de letras que escribe un fonema. A veces una letra es un grafema; a veces se necesitan dos o tres letras. Por eso contar letras no es lo mismo que contar sonidos.</p>
+${X('<span class="big">queso</span> 5 letras, 4 sonidos: qu · e · s · o<br><span class="big">chocolate</span> «ch» = un solo sonido','<span class="big">ship</span> 4 letters, 3 sounds: sh · i · p<br><span class="big">night</span> 5 letters, 3 sounds: n · igh · t')}
+${A('Cuenta sonidos con los dedos o con fichas en cajitas, y después cuenta letras. Las diferencias muestran los grafemas complejos: ch, ll, rr, qu, gu.','Use sound boxes (Elkonin boxes): one box per sound, not per letter. «sh» goes in one box.')}`},
+{t:'Conciencia fonológica, y ataque y rima',pg:'Libro: págs. 42–46 (figura 8)',h:`
+<p>La <strong>conciencia fonológica</strong> es darse cuenta de que las palabras habladas están hechas de partes de sonido. Se desarrolla como una escalera, de las partes grandes a las pequeñas:</p>
+<div class="ladder">
+<div><strong>1. Palabra</strong><span>«el tren» = 2 palabras</span><span>«the train» = 2 words</span></div>
+<div><strong>2. Sílaba</strong><span>tren · ci · to</span><span>rab · bit</span></div>
+<div><strong>3. Ataque y rima</strong><span>tren = <b>tr</b> + <b>en</b></span><span>train = <b>tr</b> + <b>ain</b></span></div>
+<div><strong>4. Fonema</strong><span>/t/ /r/ /e/ /n/</span><span>/t/ /r/ /eɪ/ /n/</span></div>
+</div>
+<p><strong>Ataque y rima</strong> divide una sílaba en dos partes. El <strong>ataque</strong> (<em>onset</em>) son las consonantes que van antes de la vocal. La <strong>rima</strong> (<em>rime</em>) es la vocal y todo lo que viene después. Por eso las palabras que riman comparten la rima y solo cambian el ataque:</p>
+${X('<span class="big">s + ol, c + ol, g + ol</span>sol, col y gol riman: cambia el ataque, la rima «ol» se queda.','<span class="big">c + at, h + at, b + at</span>cat, hat and bat rhyme: that is a word family «-at».')}
+<p>El último escalón, separar y cambiar fonemas uno por uno, es el más difícil. Los adultos que nunca aprendieron a leer no pueden hacerlo: no saben quitarle /t/ a «toro» para que quede «oro». Esa habilidad aparece sobre todo al aprender las letras.</p>
+${A('Canciones, rimas, jitanjáforas, adivinanzas y buscar palabras escondidas («Oro parece, plata no es»).','Nursery rhymes, word families (-at, -op), blending and segmenting games, and «Say cat without /k/».')}`},
+{t:'La caja de letras del cerebro',pg:'Libro: págs. 33–38 (figuras 5–7)',h:`
+<p>Al aprender a leer, una zona pequeña del cerebro se especializa en letras. Dehaene la llama <strong>área de la forma visual de las palabras</strong>, o «caja de letras» (en inglés, <em>Visual Word Form Area</em>).</p>
+<p><strong>¿Dónde está?</strong> En el hemisferio izquierdo, en la parte de abajo del cerebro, entre la zona visual de la nuca y el lóbulo temporal. Más o menos detrás y debajo de la oreja izquierda. Es el número 2 en el <a href="#brain" data-go="brain">mapa del cerebro</a>.</p>
+<p><strong>¿Qué hacía antes?</strong> Ayudaba a reconocer caras y objetos. Al aprender a leer, parte de sus neuronas cambian de trabajo y se dedican a las letras: eso es el <strong>reciclaje neuronal</strong>. Cuanto mejor lee una persona, más responde esta zona a las letras y un poco menos a las caras.</p>
+<p><strong>¿Qué aprende?</strong> Tres cosas que no son obvias para un niño:</p>
+${X('<strong>A</strong> y <strong>a</strong> son la misma letra.<br><strong>e</strong> y <strong>c</strong> son distintas aunque se parecen.<br><strong>amor</strong> y <strong>roma</strong> tienen las mismas letras, pero son palabras distintas.','<strong>B</strong> and <strong>b</strong> are the same letter.<br><strong>n</strong> and <strong>h</strong> are different even though they look alike.<br><strong>stop</strong>, <strong>pots</strong> and <strong>spot</strong> have the same letters but are different words.')}
+${A('Ver letras en las paredes no basta para formar esta zona: lo que la forma es enseñar cada letra con su sonido, de forma explícita.','A print-rich classroom is nice, but it is explicit letter-sound teaching that builds the letterbox area.')}`},
+{t:'Letras en espejo y el gesto de escribir',pg:'Libro: págs. 51–53 y 77–78',h:`
+<p>Todos los niños confunden <strong>b/d</strong> y <strong>p/q</strong> al principio. No es señal de dislexia. Nuestro sistema visual evolucionó para ver como iguales las imágenes en espejo: un tigre mirando a la izquierda y otro mirando a la derecha son el mismo tigre.</p>
+<p>Con las letras eso no sirve, y el cerebro tiene que desaprenderlo. Lo que más ayuda es el <strong>gesto</strong>: escribir la letra a mano activa otra vía del cerebro que sí distingue hacia dónde mira una forma.</p>
+${X('<span class="big">lobo / lodo</span><span class="big">bebo / dedo</span>Pares de palabras reales para practicar.','<span class="big">bad / dad</span><span class="big">big / dig</span>Real word pairs to practise.')}
+${A('Traza la letra en el aire, en arena o con letras de lija mientras dices su sonido.','Skywriting and tracing with the sound said aloud. Never show reversed letters as «wrong examples».')}`},
+{t:'De lento a automático: las dos rutas',pg:'Libro: págs. 54–59 (figuras 11 y 12)',h:`
+<p>Un lector principiante lee letra por letra, en <strong>serie</strong>: cuanto más larga es la palabra, más tarda. Un lector experto lee todas las letras a la vez, en <strong>paralelo</strong>: tarda lo mismo con una palabra corta que con una larga.</p>
+<p>¿Cuánto tarda un adulto en reconocer una palabra? Unos <strong>200 milisegundos</strong>, es decir, 0,2 segundos: <strong>un quinto de segundo</strong>, más o menos lo que dura un parpadeo. No son minutos.</p>
+${X('Un principiante tarda mucho más en <span class="big">mariposa</span> que en <span class="big">sol</span>. Un experto tarda lo mismo.','A beginner takes much longer with <span class="big">elephant</span> than with <span class="big">cat</span>. An expert reader does not.')}
+<p>El lector experto usa dos <strong>rutas</strong> al mismo tiempo:</p>
+<p><strong>Ruta fonológica:</strong> letras → sonido → significado. Sirve para palabras nuevas o inventadas, como «parular» o «blim».<br><strong>Ruta léxica:</strong> letras → significado, sin pasar por el sonido. Sirve para palabras muy conocidas, como «casa» o «the».</p>
+${A('Lectura diaria y preguntas frecuentes, incluso de lo que ya saben: recordar fortalece la memoria. Para medir el avance, toma el tiempo con palabras cortas y largas.','Daily fluency practice and frequent quick checks. Timing short and long words is an easy way to see who still reads letter by letter.')}`},
+{t:'Los 7 principios para enseñar',pg:'Libro: págs. 69–96',h:`
+<p>Dehaene no propone un método único, sino siete principios. Aquí cada uno con un ejemplo para cada idioma:</p>
+<div class="ladder">
+<div><strong>1. Código explícito</strong><span>Enseñar m = /m/ y armar «ma, me, mi».</span><span>Teach s = /s/ and blend «s-a-t».</span></div>
+<div><strong>2. Orden lógico</strong><span>Primero m, s, l, f; después p, t; al final c/qu, g/gu.</span><span>s, a, t, p, i, n first; digraphs and vowel teams later.</span></div>
+<div><strong>3. Leer y escribir</strong><span>Dictado diario de sílabas y palabras.</span><span>Daily dictation and spelling with sound boxes.</span></div>
+<div><strong>4. De explícito a automático</strong><span>Un librito por semana a casa.</span><span>Decodable books to take home every week.</span></div>
+<div><strong>5. Ejemplos bien elegidos</strong><span>Solo palabras con letras ya enseñadas; nunca palabras mal escritas.</span><span>Decodable texts only; letter sounds, not letter names.</span></div>
+<div><strong>6. Atención y disfrute</strong><span>Juegos, respuesta inmediata, el error está permitido.</span><span>Games, instant feedback, mistakes are welcome.</span></div>
+<div><strong>7. Al nivel del niño</strong><span>Una prueba corta cada semana y grupos pequeños.</span><span>Weekly quick checks and small groups.</span></div>
+</div>`},
+{t:'Dislexia y contexto',pg:'Libro: págs. 60–67',h:`
+<p>No todo niño que lee con dificultad tiene dislexia. Antes hay que <strong>descartar problemas de vista o de oído</strong>, un problema de inteligencia global o una enseñanza insuficiente.</p>
+<p>La dislexia es real y suele tener origen genético: un hermano de un niño disléxico tiene hasta 50% de riesgo. En muchos casos el problema principal está en los sonidos. Casi siempre mejora con enseñanza intensiva y paciente de letra-sonido, sobre todo si se detecta temprano.</p>
+<p>El contexto también pesa: en un estudio en París, el 24% de los niños de entornos desfavorecidos tenía retraso lector al terminar primer grado, frente al 3% de entornos favorecidos. Los factores que más ayudan son el dominio de los sonidos y la atención.</p>
+${X('En español la dislexia se nota más en la <strong>lentitud</strong> al leer.','In English, dyslexia shows more in <strong>accuracy</strong>: the spelling system is much harder.')}
+${A('Detecta pronto, pide revisión de vista y oído, y da más práctica de letra-sonido en grupos pequeños.','Your students learn English at school, not at home: give extra oral language, vocabulary and books to take home.')}`},
+{t:'El puente al inglés: Kilpatrick',pg:'Libro de comparación: Equipped for Reading Success',h:`
+<p>Dehaene casi no explica cómo se aprenden las palabras irregulares, porque en español casi no existen. David Kilpatrick, que escribe sobre el inglés, lo explica con el <strong>mapeo ortográfico</strong> (<em>orthographic mapping</em>): guardamos una palabra en la memoria cuando unimos sus letras con sus sonidos. Después de verla unas pocas veces, la leemos de un vistazo.</p>
+<p>Incluso las palabras «irregulares» son casi todas regulares. Solo una parte se sale de la regla, y esa es la parte que se aprende de memoria:</p>
+${X('<span class="big">hola</span>o, l, a suenan como siempre; solo la <strong>h</strong> es muda.','<span class="big">said</span>s and d are regular; only <strong>ai</strong> is unusual (it sounds /e/).')}
+<p>Para mapear palabras, Kilpatrick dice que el niño necesita manejar los fonemas de forma <strong>automática</strong> (<em>phonemic proficiency</em>), no solo correcta. Es decir, responder al instante «cat sin /k/ = at».</p>
+${A('Muestra la h en otro color, como propone Dehaene, y enseña familias de palabras: hora, horario.','Teach «heart words»: mark the irregular part with a heart and map the rest by sounds.')}`}
+];
+let li=0;
+const steps=$('#steps'),lesson=$('#lesson');
+const drawL=()=>{steps.innerHTML=LS.map((s,i)=>`<button data-l="${i}" aria-current="${i===li}">${i+1}. ${esc(s.t)}</button>`).join('');
+ const s=LS[li];lesson.innerHTML=`<h3>${li+1}. ${esc(s.t)}</h3><span class="pg">${esc(s.pg)}</span>${s.h}<div class="lnav"><button id="lPrev" ${li?'':'disabled'}>Anterior</button><button id="lNext">${li<LS.length-1?'Siguiente idea':'Ir al mapa del cerebro'}</button></div>`;
+ steps.querySelectorAll('button').forEach(b=>b.onclick=()=>{li=+b.dataset.l;drawL();lesson.scrollIntoView({block:'start',behavior:'smooth'})});
+ $('#lPrev').onclick=()=>{li--;drawL()};
+ $('#lNext').onclick=()=>{if(li<LS.length-1){li++;drawL();lesson.scrollIntoView({block:'start',behavior:'smooth'})}else{show('brain');history.replaceState(null,'','#brain')}};
+ lesson.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.go);history.replaceState(null,'','#'+a.dataset.go)});
+ store.set('dh_step',li)};
+li=Math.min(store.get('dh_step',0),LS.length-1);drawL();
+
+/* Brain map over the user's drawing (coordinates in the 1536x1024 image) */
+const Z={
+vis:['1','Corteza visual','Visual cortex',1330,520,'Está en la nuca. Recibe lo que ven los ojos. En las personas que leen se vuelve más precisa, sobre todo para la franja horizontal donde caen las letras de un renglón.'],
+vwfa:['2','Caja de letras','Visual Word Form Area',1085,640,'Está en la parte de abajo del hemisferio izquierdo, entre la nuca y el lóbulo temporal (amarillo), más o menos detrás y debajo de la oreja izquierda. Antes de leer reconocía caras y objetos; al aprender a leer se especializa en letras y grupos de letras. Es el centro del reciclaje neuronal.'],
+pt:['3','Planum temporal','Planum temporal',935,425,'Está en la parte de arriba del lóbulo temporal, junto a la zona que oye. Representa los fonemas. En quienes leen trabaja con más precisión: aprender las letras cambia también cómo distinguimos los sonidos.'],
+mean:['S','Significado','Meaning',640,600,'Zonas del lóbulo temporal relacionadas con el significado de las palabras. Se llega por la ruta fonológica (pasando por el sonido) o por la ruta léxica (directo).'],
+ges:['G','Gesto de escribir','Handwriting area',770,200,'Una zona delante del centro del cerebro (región precentral izquierda) guarda los movimientos para escribir cada letra. Por eso trazar letras ayuda a leer y a distinguir b de d.']};
+const RT={
+flow:['Del ojo al significado','From eyes to meaning','Los ojos envían la palabra a la corteza visual (1). La caja de letras (2) reconoce las letras y su orden. Desde allí la palabra va al sonido (3) y al significado (S).',[['vis','vwfa'],['vwfa','pt'],['pt','mean'],['vwfa','mean']]],
+pho:['Ruta fonológica','Phonological route','Letras → sonido → significado: 1 → 2 → 3 → S. Es la ruta de las palabras nuevas o inventadas, como «parular» o «blim». En phonics la llamamos decoding.',[['vis','vwfa'],['vwfa','pt'],['pt','mean']]],
+lex:['Ruta léxica','Lexical route','Letras → significado, sin pasar por el sonido: 1 → 2 → S. Aparece con la práctica y sirve para palabras muy conocidas, como «casa» o «the». Kilpatrick explica cómo se forma con el mapeo ortográfico.',[['vis','vwfa'],['vwfa','mean']]]};
+let route='',cur='vwfa';
+const bs=$('#bsvg');
+const drawB=()=>{const lines=route?RT[route][3]:[];
+ bs.innerHTML=lines.map(([a,b])=>{const [x1,y1]=[Z[a][3],Z[a][4]],[x2,y2]=[Z[b][3],Z[b][4]];return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a2a20" stroke-width="14" stroke-linecap="round" stroke-dasharray="4 26"/>`}).join('')+
+ Object.entries(Z).map(([k,v])=>`<g class="spot${k===cur?' on':''}" data-z="${k}" tabindex="0" role="button" aria-label="${esc(v[1])}"><circle cx="${v[3]}" cy="${v[4]}" r="46" fill="${k==='mean'||k==='ges'?'#1a2a20':'#e2245a'}"/><text x="${v[3]}" y="${v[4]+17}" text-anchor="middle" font-family="Baloo 2, Nunito, sans-serif" font-weight="800" font-size="52" fill="#fff">${v[0]}</text></g>`).join('');
+ bs.querySelectorAll('.spot').forEach(g=>{const go=()=>{stop();goTo(K.indexOf(g.dataset.z))};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})})};
+/* Carousel of cards: 5 zones + 3 routes */
+const K=['vis','vwfa','pt','mean','ges','flow','pho','lex'],N=K.length;
+const track=$('#track'),dots=$('#dots');
+track.innerHTML=K.map((k,i)=>{const r=RT[k],z=Z[k];return `<div class="rcard" data-i="${i}">${r?`<span class="tag r">Ruta</span><h3>${esc(r[0])}</h3><p class="en">${esc(r[1])}</p><p>${esc(r[2])}</p>`:`<span class="tag">Zona ${esc(z[0])}</span><h3>${esc(z[1])}</h3><p class="en">${esc(z[2])}</p><p>${esc(z[5])}</p>`}</div>`}).join('');
+dots.innerHTML=K.map((k,i)=>`<button data-i="${i}" aria-label="Tarjeta ${i+1}"></button>`).join('');
+const cards=[...track.children];let idx=-1,cauto=0;
+const apply=k=>{if(k===idx)return;idx=k;const key=K[k];cards.forEach((c,i)=>c.classList.toggle('on',i===k));[...dots.children].forEach((d,i)=>d.classList.toggle('on',i===k));$('#rNum').textContent=`${k+1} / ${N}`;
+ if(RT[key]){route=key;cur=''}else{route='';cur=key}drawB()};
+const rel=c=>c.getBoundingClientRect().left-track.getBoundingClientRect().left+track.scrollLeft;
+const goTo=k=>{const c=cards[k];track.scrollTo({left:rel(c)-(track.clientWidth-c.offsetWidth)/2});apply(k)};
+let st;track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const mid=track.scrollLeft+track.clientWidth/2;let best=0,bd=1e9;cards.forEach((c,i)=>{const d=Math.abs(rel(c)+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});apply(best)},80)});
+const stop=()=>{clearInterval(cauto);cauto=0};
+['pointerdown','wheel','keydown','touchstart'].forEach(ev=>track.addEventListener(ev,stop,{passive:true}));
+cards.forEach(c=>c.addEventListener('click',()=>{stop();goTo(+c.dataset.i)}));
+[...dots.children].forEach(d=>d.onclick=()=>{stop();goTo(+d.dataset.i)});
+$('#rPrev').onclick=()=>{stop();goTo((idx-1+N)%N)};$('#rNext').onclick=()=>{stop();goTo((idx+1)%N)};
+document.addEventListener('keydown',e=>{if($('#brain').hidden||e.target.closest('input'))return;if(e.key==='ArrowRight'){stop();goTo((idx+1)%N)}if(e.key==='ArrowLeft'){stop();goTo((idx-1+N)%N)}});
+drawB();apply(1);
+const startAuto=()=>{if(!cauto&&!matchMedia('(prefers-reduced-motion: reduce)').matches)cauto=setInterval(()=>goTo((idx+1)%N),6000)};
+new ResizeObserver(()=>{if(track.clientWidth)goTo(idx)}).observe(track);
+tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='brain')startAuto();else stop()}));if(location.hash==='#brain')startAuto();
+
+
+/* Vocabulary: [tema, término, term, definición, ejemplo ES, example EN] */
+const V=[
+['Sonidos y letras','Fonema','Phoneme','El sonido más pequeño que cambia el significado de una palabra.','«sol» tiene 3: /s/ /o/ /l/. «pala» y «bala» cambian por un fonema.','«cat» has 3: /k/ /æ/ /t/. «pin» and «bin» differ by one phoneme.'],
+['Sonidos y letras','Grafema','Grapheme','La letra o el grupo de letras que escribe un fonema.','«ch» en chocolate, «qu» en queso.','«sh» in ship, «igh» in night.'],
+['Sonidos y letras','Correspondencia grafema-fonema','Grapheme-phoneme correspondence (GPC)','La regla que une una letra o grupo de letras con su sonido. Se enseñan una por una.','«ll» = /y/ en llave.','«ck» = /k/ in duck.'],
+['Sonidos y letras','Sílaba','Syllable','Grupo de sonidos que se pronuncia en un solo golpe de voz.','ma · ri · po · sa (4)','but · ter · fly (3)'],
+['Sonidos y letras','Dígrafo','Digraph','Dos letras que forman un solo sonido. Se presentan juntas, en una sola ficha.','«ch» en chocolate, «rr» en perro.','«sh» in ship, «th» in thin.'],
+['Sonidos y letras','Letra muda','Silent letter','Letra que se escribe pero no suena. Se muestra en otro color, nunca se quita.','La «h» de hielo y hora.','The «k» in knee, the «e» in cake.'],
+['Sonidos y letras','Consonantes continuas','Continuous sounds','Consonantes que se pueden alargar sin vocal. Se enseñan antes que las que «explotan» (p, t, b, d).','«mmm-a» → ma es fácil; «p-a» es más difícil.','«sss-un» → sun is easy; say /p/, not «puh».'],
+['Sonidos y letras','Nombre vs. sonido de la letra','Letter name vs. letter sound','Al principio se enseña el sonido, no el nombre.','La «f» se llama «efe» pero suena /fff/.','«y» is called «wai» but sounds /j/ in «yes».'],
+['Sonidos y letras','Letras en espejo','Mirror letters / reversals','Letras simétricas que todos los niños confunden al principio. No es señal de dislexia.','lobo / lodo, bebo / dedo','bad / dad, big / dig'],
+['Sonidos y letras','Morfema','Morpheme','La parte más pequeña de una palabra que tiene significado: raíz, prefijo o sufijo.','re · plant · ar; des · conect · ado','un · help · ful; re · read'],
+['Escrituras','Granularidad','Grain size','Qué tamaño de sonido representa cada símbolo: una palabra, una sílaba o un solo sonido.','«gato» = g-a-t-o: un símbolo por sonido. En japonés, ね-こ: uno por sílaba.','«cat» = c-a-t: one symbol per sound. In Chinese, 猫: one symbol for the whole word.'],
+['Escrituras','Ortografía transparente','Shallow orthography','Escritura donde cada letra suena casi siempre igual.','La «a» suena igual en casa, mapa y pala.','Spanish and Italian are shallow orthographies.'],
+['Escrituras','Ortografía opaca','Deep (opaque) orthography','Escritura donde una letra puede sonar de muchas formas y un sonido puede escribirse de varias.','El francés es más opaco que el español.','The «a» in cat, cake, car and was; /k/ = c, k, ck.'],
+['Escrituras','Principio alfabético','Alphabetic principle','La idea de que las letras representan los sonidos del habla, en orden de izquierda a derecha.','Si cambio «pa» por «ap», cambia el sonido.','«on» and «no»: same letters in a different order, so the sounds and the word change.'],
+['Conciencia fonológica','Conciencia fonológica','Phonological awareness','Darse cuenta de que las palabras habladas tienen partes: palabras, sílabas, rimas y fonemas.','«sol» rima con «col»; «mesa» tiene 2 sílabas.','«cat» rhymes with «hat»; «rabbit» has 2 syllables.'],
+['Conciencia fonológica','Conciencia fonémica','Phonemic awareness','La parte más fina de la conciencia fonológica: oír y manejar cada fonema.','«toro» sin /t/ → «oro».','«cat» without /k/ → «at».'],
+['Conciencia fonológica','Ataque y rima','Onset and rime','El ataque son las consonantes antes de la vocal; la rima es la vocal y lo que sigue. Las palabras que riman comparten la rima.','«tren» = tr + en; sol, col, gol comparten «ol».','«train» = tr + ain; cat, hat, bat share «-at».'],
+['Conciencia fonológica','Familia de palabras','Word family','Palabras que comparten la misma rima escrita.','-ama: cama, rama, llama','-op: hop, top, mop'],
+['Conciencia fonológica','Ensamblar','Blending','Unir sonidos para formar una palabra.','/m/ /a/ /r/ → mar','/s/ /u/ /n/ → sun'],
+['Conciencia fonológica','Segmentar','Segmenting','Separar una palabra en sus sonidos.','«pato» → /p/ /a/ /t/ /o/','«frog» → /f/ /r/ /o/ /g/'],
+['Conciencia fonológica','Manipular fonemas','Phoneme manipulation','Quitar, agregar o cambiar un sonido para formar otra palabra.','«mesa» → cambia /m/ por /p/ → «pesa».','«cat» → change /t/ to /n/ → «can».'],
+['Conciencia fonológica','Cajas de sonidos','Sound boxes (Elkonin boxes)','Una caja por sonido, no por letra. Ayuda a segmentar.','«queso» = 4 cajas: qu · e · s · o','«ship» = 3 boxes: sh · i · p'],
+['El cerebro','Caja de letras del cerebro','Visual Word Form Area (letterbox area)','Zona de la parte de abajo del hemisferio izquierdo, entre la nuca y el lóbulo temporal. Se especializa en letras al aprender a leer.','Sabe que «MESA» y «mesa» son la misma palabra, y que «amor» y «roma» son distintas.','It knows «STOP» and «stop» are the same word, and that «stop» and «pots» are different.'],
+['El cerebro','Reciclaje neuronal','Neuronal recycling','Leer reutiliza una zona que servía para reconocer caras y objetos.','La zona que reconoce la cara de mamá aprende a reconocer la palabra «mamá».','The area that recognises mom\'s face learns to recognise the word «mom».'],
+['El cerebro','Planum temporal','Planum temporal','Zona del lóbulo temporal que representa los fonemas. En quienes leen trabaja con más precisión.','Un lector nota que «pato» y «paot» son distintos.','A reader hears that «ship» and «chip» start differently.'],
+['El cerebro','Dislexia','Dyslexia','Dificultad de origen neurobiológico, a menudo genético, sobre todo con los sonidos. Mejora con enseñanza intensiva de letra-sonido.','Antes, descartar problemas de vista u oído.','In English it shows more in accuracy; in Spanish, in slow reading.'],
+['Cómo se lee','Decodificar','Decode','Leer convirtiendo letras en sonidos y uniéndolos.','«s-o-l» → sol','«s-t-o-p» → stop'],
+['Cómo se lee','Codificar','Encode / spell','Escribir convirtiendo sonidos en letras.','Dictado: «mesa»','Dictation: «ship»'],
+['Cómo se lee','Seudopalabra','Pseudoword / nonsense word','Palabra inventada que se puede leer. Sirve para comprobar si el niño decodifica de verdad.','«parular», «tafe»','«blim», «zat»'],
+['Cómo se lee','Ruta fonológica','Phonological route','Letras → sonido → significado. Sirve para palabras nuevas o inventadas.','Leer «parular» por primera vez.','Reading «blim» for the first time.'],
+['Cómo se lee','Ruta léxica','Lexical (direct) route','Letras → significado directo. Sirve para palabras muy conocidas.','Ver «casa» y entenderla al instante.','Seeing «the» and knowing it at once.'],
+['Cómo se lee','Lectura serial y paralela','Serial vs. parallel reading','El principiante tarda más con cada letra extra. El experto tarda lo mismo con 3 u 8 letras: unos 200 milisegundos (un quinto de segundo).','Un principiante tarda más en «mariposa» que en «sol».','A beginner takes longer with «elephant» than with «cat».'],
+['Cómo se lee','Automatización / fluidez','Automaticity / fluency','Leer rápido, sin esfuerzo y con buena entonación. Así la atención queda libre para comprender.','Leer «el perro corre» sin deletrear.','Reading «the dog runs» without sounding it out.'],
+['Enseñanza','Phonics sistemático','Systematic phonics','Enseñar las correspondencias letra-sonido de forma explícita y en un orden planificado.','Primero m, s, l; después p, t; al final c/qu, g/gu.','s, a, t, p, i, n first; digraphs later.'],
+['Enseñanza','Phonics sintético y analítico','Synthetic vs. analytic phonics','Sintético: de las letras a la palabra. Analítico: de la palabra a sus letras. Dehaene dice que los dos sirven.','m + a → ma (sintético)','«ship» → sh · i · p (analytic)'],
+['Enseñanza','Secuencia de enseñanza','Scope and sequence','El orden planificado en que se enseñan los grafemas. Va de lo regular y frecuente a lo difícil.','El anexo del libro propone 40 pasos para el español.','Most English programmes cover 40+ sounds over several years.'],
+['Enseñanza','Texto decodificable','Decodable text','Texto con palabras que solo usan letras y sonidos ya enseñados.','«Mamá ama a Lola.»','«Sam sat on a mat.»'],
+['Enseñanza','Palabras frecuentes','High-frequency words','Las palabras más usadas. Algunas se aprenden pronto, aunque tengan reglas difíciles.','el, la, es, que, hay','the, said, was, of'],
+['Enseñanza','Método global','Whole language / look-say','Leer palabras enteras por su forma, sin enseñar el código. Dehaene lo refuta.','Memorizar «elefante» porque es una palabra larga.','Guessing «horse» from the picture when the text says «pony».'],
+['Enseñanza','Educación basada en evidencia','Evidence-based education','Probar los métodos con experimentos en el aula, comparando grupos, antes de generalizarlos.','Grupo con un método nuevo vs. grupo de control.','Literacy Hour in the UK was tested before it went national.'],
+['Kilpatrick','Mapeo ortográfico','Orthographic mapping','Guardar una palabra en la memoria uniendo sus letras con sus sonidos, para leerla de un vistazo.','«hola»: o, l, a regulares; solo la h es muda.','«said»: s and d regular; only «ai» is unusual.'],
+['Kilpatrick','Competencia fonémica','Phonemic proficiency','Manejar fonemas de forma automática, no solo correcta.','«toro» sin /t/ → «oro», al instante.','«cat» without /k/ → «at», instantly.'],
+['Kilpatrick','Palabras «de corazón»','Heart words','Palabras con una parte irregular. Se marca esa parte con un corazón y el resto se lee por sonidos.','En «hola», la h lleva el corazón.','In «said», «ai» gets the heart.'],
+['Kilpatrick','Simple View of Reading','Simple View of Reading','Comprensión lectora = leer las palabras × entender el lenguaje. Si una de las dos falla, no hay comprensión.','Lee «El zorro es astuto», pero no sabe qué es «astuto».','Reads «The fox is sly» but does not know «sly».']
+];
+const topics=['Todos',...new Set(V.map(v=>v[0]))];let vt='Todos';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const vchips=$('#vchips'),vbox=$('#vbox'),vq=$('#vq');
+const drawV=()=>{vchips.innerHTML=topics.map(t=>`<button aria-pressed="${t===vt}" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+ vchips.querySelectorAll('button').forEach(b=>b.onclick=()=>{vt=b.dataset.v;drawV()});
+ const q=norm(vq.value.trim());
+ const list=V.filter(v=>(vt==='Todos'||v[0]===vt)&&(!q||norm(v.slice(1).join(' ')).includes(q)));
+ $('#vn').textContent=`${list.length} de ${V.length} términos`;
+ if(!list.length){vbox.innerHTML='<p class="empty">No encontré ese término. Prueba con otra palabra, en español o en inglés.</p>';return}
+ vbox.innerHTML=topics.slice(1).filter(t=>list.some(v=>v[0]===t)).map(t=>`<div class="vgroup"><h3>${esc(t)}</h3><div class="vlist">${list.filter(v=>v[0]===t).map(v=>{const [,w,e,d,xe,xn]=v;return `<div class="v"><div class="w"><span class="n">${V.indexOf(v)+1}</span><span>${esc(w)}</span></div><div class="e">${esc(e)}</div><p>${esc(d)}</p><div class="x"><div class="es"><b>Español</b>${esc(xe)}</div><div class="en"><b>English</b>${esc(xn)}</div></div></div>`}).join('')}</div></div>`).join('')};
+vq.addEventListener('input',drawV);drawV();
+
+/* Quiz */
+const Q=[
+{es:['¿Qué significa «granularidad» en el libro?',['Qué tan regular es una escritura','Qué tamaño de sonido representa cada símbolo: palabra, sílaba o fonema','Cuántas letras tiene un alfabeto','La velocidad de lectura'],1,'El chino usa un símbolo por palabra, el japonés hiragana uno por sílaba, y el español y el inglés uno por sonido.'],
+ en:['What does «grain size» mean in the book?',['How regular a writing system is','How big a sound unit each symbol stands for: word, syllable or phoneme','How many letters an alphabet has','Reading speed'],1,'Chinese uses one symbol per word, Japanese hiragana one per syllable, and Spanish and English one per sound.']},
+{es:['En la palabra «tren», ¿cuál es el ataque y cuál la rima?',['Ataque «t», rima «ren»','Ataque «tr», rima «en»','Ataque «tre», rima «n»','No tiene ataque'],1,'El ataque son las consonantes antes de la vocal (tr). La rima es la vocal y lo que sigue (en).'],
+ en:['In «train», what are the onset and the rime?',['Onset «t», rime «rain»','Onset «tr», rime «ain»','Onset «tra», rime «in»','It has no onset'],1,'The onset is the consonants before the vowel (tr). The rime is the vowel and what follows (ain).']},
+{es:['¿Dónde está la «caja de letras» del cerebro?',['En la frente','En la parte de abajo del hemisferio izquierdo, entre la nuca y el lóbulo temporal','En el cerebelo','En el hemisferio derecho, arriba'],1,'Más o menos detrás y debajo de la oreja izquierda. Antes de leer, esa zona reconocía caras y objetos.'],
+ en:['Where is the brain\'s «letterbox area»?',['In the forehead','On the underside of the left hemisphere, between the back of the head and the temporal lobe','In the cerebellum','Top of the right hemisphere'],1,'Roughly behind and below the left ear. Before reading, it recognised faces and objects.']},
+{es:['Un adulto reconoce una palabra en unos 200 milisegundos. ¿Cuánto es?',['200 minutos','2 segundos','Un quinto de segundo','20 segundos'],2,'200 milisegundos son 0,2 segundos: más o menos lo que dura un parpadeo.'],
+ en:['An adult recognises a word in about 200 milliseconds. How long is that?',['200 minutes','2 seconds','One fifth of a second','20 seconds'],2,'200 milliseconds is 0.2 seconds, about the length of a blink.']},
+{es:['Según Dehaene, ¿qué porcentaje de palabras leen los niños en español al final de primer grado?',['50%','70%','95%','100%'],2,'En escrituras transparentes como el español, el italiano o el alemán, alrededor del 95%.'],
+ en:['According to Dehaene, what percentage of words can Spanish-speaking children read by the end of first grade?',['50%','70%','95%','100%'],2,'In shallow orthographies like Spanish, Italian or German, about 95%.']},
+{es:['¿Por qué todos los niños confunden b y d al principio?',['Porque tienen dislexia','Porque el sistema visual trata las imágenes en espejo como el mismo objeto','Porque no ven bien','Porque suenan igual'],1,'Es una herencia de la evolución. El gesto de escribir ayuda a desaprenderla.'],
+ en:['Why do all young children confuse b and d at first?',['Because they are dyslexic','Because the visual system treats mirror images as the same object','Because of poor eyesight','Because they sound the same'],1,'It is an evolutionary inheritance. Handwriting helps unlearn it.']},
+{es:['¿Qué consonantes conviene enseñar primero?',['p, t, b','m, s, f, l','la h','las más difíciles'],1,'Se pueden alargar («mmm») y unir con la vocal sin agregar sonidos.'],
+ en:['Which consonants should be taught first?',['p, t, b','m, s, f, l','silent letters','the hardest ones'],1,'They can be stretched («mmm») and blended without adding an extra vowel.']},
+{es:['¿Cuántos sonidos tiene «queso»?',['5','4','3','6'],1,'qu · e · s · o: «qu» es un solo grafema para el sonido /k/.'],
+ en:['How many sounds does «ship» have?',['4','3','2','5'],1,'sh · i · p: «sh» is one grapheme for one sound.']},
+{es:['Un dígrafo como «ch» se debe presentar…',['Como dos letras separadas','Como una sola ficha o en un solo color','Al final del curso','Solo de forma oral'],1,'Principio 2e: los grafemas complejos se presentan como una unidad.'],
+ en:['A digraph like «sh» should be presented…',['As two separate letters','As a single tile or in one colour','At the end of the year','Only orally'],1,'Principle 2e: complex graphemes are presented as one unit.']},
+{es:['¿Qué dice el libro sobre mostrar palabras mal escritas para corregirlas?',['Es útil','Nunca hay que hacerlo','Solo en segundo grado','Solo con letras móviles'],1,'Principio 5b: el niño memoriza los errores sin querer.'],
+ en:['What does the book say about showing misspelled words to correct them?',['It is useful','Never do it','Only in second grade','Only with movable letters'],1,'Principle 5b: children memorise errors without meaning to.']},
+{es:['¿Qué ruta usa un lector para leer una palabra inventada como «parular»?',['La ruta léxica','La ruta fonológica','Ninguna','La memoria visual'],1,'Para palabras nuevas o inventadas, va de las letras al sonido y luego busca el significado.'],
+ en:['Which route does a reader use for a made-up word like «blim»?',['Lexical route','Phonological route','Neither','Visual memory only'],1,'For new or made-up words, the reader goes from letters to sounds and then looks for meaning.']},
+{es:['Leerles cuentos a los niños…',['Es lo que más mejora la decodificación','Aumenta las ganas de leer, pero influye menos en decodificar','No sirve','Reemplaza al phonics'],1,'Es valioso, pero decodificar mejora sobre todo con phonics explícito y lectura en voz alta corregida.'],
+ en:['Reading stories to children…',['Improves decoding the most','Boosts motivation but affects decoding less','Is useless','Replaces phonics'],1,'It is valuable, but decoding improves mostly with explicit phonics and corrected reading aloud.']},
+{es:['Según Kilpatrick, en la palabra «said», ¿qué parte es irregular?',['Toda la palabra','Solo «ai»','Solo la «s»','Ninguna'],1,'La s y la d son regulares. Solo «ai» se sale de la regla, y esa parte se aprende de memoria.'],
+ en:['According to Kilpatrick, which part of «said» is irregular?',['The whole word','Only «ai»','Only «s»','None'],1,'s and d are regular. Only «ai» breaks the rule, so that is the part to memorise.']},
+{es:['¿Cuál fue la clave del éxito de la Literacy Hour del Reino Unido?',['Contratar más docentes','Un marco diario, claro y estructurado, con todos comprometidos','Más horas de clase','Tablets para todos'],1,'Tuvo bajo costo: el efecto vino de una política pedagógica clara.'],
+ en:['What was the key to the UK Literacy Hour\'s success?',['Hiring more teachers','A clear, structured daily framework with everyone committed','More school hours','Tablets for all'],1,'It was low-cost: the effect came from a clear teaching policy.']}
+];
+let lang='es',qi=0,score=0,answered=false;
+const qBox=$('#qBox');
+const drawQ=()=>{if(qi>=Q.length){qBox.innerHTML=`<div class="q"><div class="big">${score} / ${Q.length}</div><p>${lang==='es'?'¡Listo! Hazlo otra vez en inglés o dentro de unos días.':'Done! Try it again in Spanish or in a few days.'}</p><button id="qAgain">${lang==='es'?'Empezar de nuevo':'Start again'}</button></div>`;$('#qAgain').onclick=()=>{qi=0;score=0;drawQ()};$('#qScore').textContent='';return}
+ const [t,o,a,x]=Q[qi][lang];answered=false;
+ $('#qScore').textContent=(lang==='es'?'Pregunta ':'Question ')+(qi+1)+'/'+Q.length+' · '+(lang==='es'?'Aciertos: ':'Score: ')+score;
+ qBox.innerHTML=`<div class="q"><h3>${esc(t)}</h3><div class="opts">${o.map((s,i)=>`<button data-i="${i}">${esc(s)}</button>`).join('')}</div><div class="exp" id="qExp">${esc(x)}</div><div class="row" style="margin-top:12px"><button id="qNext">${lang==='es'?'Siguiente':'Next'}</button></div></div>`;
+ qBox.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const i=+b.dataset.i;if(i===a)score++;else b.classList.add('no');qBox.querySelector(`[data-i="${a}"]`).classList.add('ok');$('#qExp').classList.add('on');$('#qScore').textContent=(lang==='es'?'Aciertos: ':'Score: ')+score});
+ $('#qNext').onclick=()=>{qi++;drawQ()}};
+$('#qLang').onclick=()=>{lang=lang==='es'?'en':'es';$('#qLang').textContent=lang==='es'?'Switch to English':'Cambiar a español';drawQ()};
+drawQ();
+
+}
+</script>
+</body>
+</html>

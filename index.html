@@ -215,7 +215,7 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
 </style>
 <section id="remember" class="band" hidden>
   <h2>Para recordar</h2>
-  <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras y con su traducción al inglés.</p>
+  <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras.</p>
   <div class="rgrid" id="rgrid"></div>
   <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
 </section>
@@ -431,7 +431,7 @@ const RM=[
 ['Un retraso grande necesita la ayuda de especialistas, después de descartar problemas de vista u oído.','A serious delay needs specialist help, after ruling out vision or hearing problems.']]]
 ];
 const rgrid=$('#rgrid');
-rgrid.innerHTML=RM.map(([t,pg,pts],i)=>`<article class="rc" data-r="${i}"><div class="top"><span class="n">${i+1}</span><div><h3>${esc(t)}</h3><p class="pg">${esc(pg)}</p></div></div><ul>${pts.map(([es,en])=>`<li>${esc(es)}<span lang="en">${esc(en)}</span></li>`).join('')}</ul></article>`).join('');
+rgrid.innerHTML=RM.map(([t,pg,pts],i)=>`<article class="rc" data-r="${i}"><div class="top"><span class="n">${i+1}</span><div><h3>${esc(t)}</h3><p class="pg">${esc(pg)}</p></div></div><ul>${pts.map(([es,en])=>`<li>${esc(es)}</li>`).join('')}</ul></article>`).join('');
 
 /* Vocabulary: [tema, término, term, definición, ejemplo ES, example EN] */
 const V=[

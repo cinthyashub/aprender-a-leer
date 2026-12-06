@@ -52,6 +52,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pink);outl
 <style>
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
 nav .band{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px}
+@media(max-width:600px){nav .band{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav button{flex:none}}
 nav button[aria-selected=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 section[hidden]{display:none}
 .lead{color:var(--soft);margin:0 0 16px;max-width:70ch}
@@ -61,9 +62,10 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
 </style>
 <nav><div class="band" role="tablist">
   <button role="tab" data-t="learn" aria-selected="true">1. Entiende primero</button>
-  <button role="tab" data-t="brain" aria-selected="false">2. Mapa del cerebro</button>
-  <button role="tab" data-t="vocab" aria-selected="false">3. Vocabulario</button>
-  <button role="tab" data-t="quiz" aria-selected="false">4. Quiz ES / EN</button>
+  <button role="tab" data-t="remember" aria-selected="false">2. Para recordar</button>
+  <button role="tab" data-t="brain" aria-selected="false">3. Mapa del cerebro</button>
+  <button role="tab" data-t="vocab" aria-selected="false">4. Vocabulario</button>
+  <button role="tab" data-t="quiz" aria-selected="false">5. Quiz ES / EN</button>
 </div></nav>
 
 <main>
@@ -103,6 +105,36 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
     <div class="steps" id="steps"></div>
     <article class="lesson" id="lesson" aria-live="polite"></article>
   </div>
+</section>
+
+<style>
+.rtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.rtools button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:760px){.rgrid{grid-template-columns:1fr}}
+.rc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 6px 0 var(--line)}
+.rc.done{border-color:var(--leafd)}
+.rc .top{display:flex;gap:10px;align-items:flex-start}
+.rc .n{flex:none;width:36px;height:36px;border-radius:10px;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:18px}
+.rc.done .n{background:var(--leafd)}
+.rc h3{margin:0;font-size:21px;line-height:1.2}
+.rc .pg{margin:2px 0 0;font-size:13px}
+.rc ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.rc li{background:var(--bg);border-radius:12px;padding:9px 12px;border-left:4px solid var(--pink)}
+.rc li span{display:block;font-size:14px;color:var(--soft);font-style:italic;margin-top:2px}
+.rc .reveal{display:none;margin-top:12px;width:100%}
+.recall .rc ul{display:none}.recall .rc .reveal{display:block}
+.recall .rc.open ul{display:grid}.recall .rc.open .reveal{display:none}
+.rc label{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:32px}
+.rc input{width:20px;height:20px;accent-color:var(--leafd)}
+.rnote{font-size:14px;color:var(--soft);margin:18px 0 0}
+</style>
+<section id="remember" class="band" hidden>
+  <h2>Para recordar</h2>
+  <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras y con su traducción al inglés. Usa el modo repaso: intenta decir los puntos de memoria antes de mostrarlos.</p>
+  <div class="rtools"><button id="rMode" aria-pressed="false">Modo repaso: ocultar los puntos</button><span class="pill" id="rCount"></span></div>
+  <div class="rgrid" id="rgrid"></div>
+  <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
 </section>
 
 <style>
@@ -215,7 +247,7 @@ let auto=matchMedia('(prefers-reduced-motion: reduce)').matches?0:setInterval(tg
 board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
 
 /* Tabs */
-const ids=['learn','brain','vocab','quiz'];
+const ids=['learn','remember','brain','vocab','quiz'];
 const tabs=[...document.querySelectorAll('[role=tab]')];
 const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t)};
 tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)}));
@@ -358,6 +390,62 @@ const startAuto=()=>{if(!cauto&&!matchMedia('(prefers-reduced-motion: reduce)').
 new ResizeObserver(()=>{if(track.clientWidth)goTo(idx)}).observe(track);
 tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='brain')startAuto();else stop()}));if(location.hash==='#brain')startAuto();
 
+
+/* Para recordar */
+const RM=[
+['¿Qué es la escritura?','pág. 27',[
+['El fonema es la pieza de sonido más pequeña del habla.','A phoneme is the smallest sound unit in speech.'],
+['El grafema es la letra o el grupo de letras que escribe un fonema.','A grapheme is the letter or group of letters that spells a phoneme.'],
+['En español, con las reglas grafema-fonema se puede leer casi cualquier palabra, conocida o nueva. En otras lenguas solo alcanzan para las palabras regulares.','In Spanish, grapheme-phoneme rules let you read almost any word, known or new. In other languages they only work for regular words.'],
+['La escritura también muestra las partes de la palabra: prefijos, raíces y sufijos.','Writing also shows the parts of a word: prefixes, roots and suffixes.'],
+['Leer exige aprender dos caminos: de las letras al sonido y de las letras al significado.','Reading means learning two paths: from letters to sounds and from letters to meaning.']]],
+['El cerebro antes de leer','pág. 32',[
+['El cerebro del bebé ya viene preparado para procesar el habla.','A baby\'s brain is already set up to process speech.'],
+['Sabe mucho de su lengua: sus sonidos, sus reglas, sus palabras y su gramática.','It knows a lot about its language: sounds, rules, words and grammar.'],
+['Pero ese conocimiento no es consciente.','But that knowledge is not conscious.'],
+['Aprender a leer es darse cuenta de las partes del habla para unirlas con las letras.','Learning to read means becoming aware of the parts of speech sounds in order to link them to letters.']]],
+['La caja de letras del cerebro','pág. 38',[
+['Al aprender a leer, el niño reutiliza una zona concreta de su cerebro.','When children learn to read, they recycle a specific area of the brain.'],
+['Esa zona pertenece al sistema visual que antes servía para reconocer objetos y caras.','That area belongs to the visual system that used to recognise objects and faces.'],
+['Con la práctica, responde cada vez más a las letras y a sus combinaciones.','With practice, it responds more and more to letters and letter combinations.']]],
+['Lo que cambia al aprender a leer','pág. 41',[
+['Leer es crear una conexión rápida entre ver las letras y los sonidos del habla.','Reading means building a fast link between seeing letters and the sounds of speech.'],
+['Esa conexión hace que la vista sea mucho más precisa.','That link makes vision much more precise.'],
+['Sobre todo, hace aparecer un conocimiento fino y consciente de los sonidos del idioma.','Above all, it creates a fine, conscious knowledge of the sounds of the language.']]],
+['Tomar conciencia de los fonemas','pág. 46',[
+['Para aprender el alfabeto hay que dirigir la atención del niño hacia los fonemas.','To learn the alphabet, children\'s attention must be focused on phonemes.'],
+['Los juegos con sílabas, rimas y fonemas preparan muy bien para leer.','Games with syllables, rhymes and phonemes are excellent preparation for reading.']]],
+['El código visual de las letras','pág. 50',[
+['El niño tiene que fijarse en las letras y los grupos de letras que corresponden a cada sonido.','Children must pay attention to the letters and letter groups that match each sound.'],
+['Enseñar las correspondencias letra-sonido de forma sistemática acelera el aprendizaje y da autonomía.','Teaching letter-sound correspondences systematically speeds up learning and builds independence.']]],
+['Las letras en espejo y el gesto','pág. 53',[
+['Confundir b y d es normal en el sistema visual de un niño pequeño que aún no lee.','Mixing up b and d is normal for a young child\'s visual system before reading.'],
+['Desaprender esa confusión cuesta esfuerzo.','Unlearning that confusion takes effort.'],
+['Practicar el trazo de las letras acelera el aprendizaje de la lectura.','Practising letter formation speeds up learning to read.']]],
+['Los futuros maratonistas de la lectura','pág. 59',[
+['Al principio, leer exige muchísimo esfuerzo y ocupa toda la mente del niño.','At first, reading takes huge effort and uses all of a child\'s mental resources.'],
+['Automatizar la lectura es indispensable para liberar la atención y la memoria de trabajo.','Automatic reading is essential to free up attention and working memory.'],
+['Ver cómo cambia el tiempo de lectura según el número de letras muestra cuánto ha automatizado el niño.','How reading time changes with the number of letters shows how automatic a child\'s reading is.'],
+['Cuando la lectura ya es automática, se hace en paralelo: el número de letras casi no importa.','Once reading is automatic, it works in parallel: the number of letters hardly matters.'],
+['Reconocer sin esfuerzo las partes de la palabra (los morfemas) ayuda mucho a llegar al significado.','Automatically spotting word parts (morphemes) is key to reaching meaning.']]],
+['¿Y la dislexia?','pág. 64',[
+['La dislexia es una diferencia neurobiológica que aparece temprano y muchas veces es de origen genético.','Dyslexia is an early neurobiological difference, often with a genetic origin.'],
+['En los niños disléxicos, las zonas del lado izquierdo del cerebro que sostienen la lectura trabajan menos y están menos organizadas.','In dyslexic children, the left-hemisphere areas that support reading are less active and less organised.'],
+['Aun así, una enseñanza paciente e intensiva de letra-sonido casi siempre compensa gran parte de la dificultad.','Even so, patient and intensive letter-sound teaching almost always makes up for much of the difficulty.'],
+['Antes de hablar de dislexia, siempre hay que descartar problemas de oído o de vista.','Before talking about dyslexia, always rule out hearing or vision problems.']]],
+['La lectura en un entorno desfavorecido','pág. 67',[
+['El retraso lector es frecuente en contextos desfavorecidos, por dificultades reales con el código de los sonidos.','Reading delays are common in disadvantaged settings, because of real difficulties with the sound code.'],
+['Estos niños necesitan un apoyo especial en lengua oral, vocabulario, atención y ganas de leer.','These children need extra support with oral language, vocabulary, attention and motivation to read.'],
+['Un retraso grande necesita la ayuda de especialistas, después de descartar problemas de vista u oído.','A serious delay needs specialist help, after ruling out vision or hearing problems.']]]
+];
+let rDone=new Set(store.get('dh_rem',[]));
+const rgrid=$('#rgrid');
+rgrid.innerHTML=RM.map(([t,pg,pts],i)=>`<article class="rc" data-r="${i}"><div class="top"><span class="n">${i+1}</span><div><h3>${esc(t)}</h3><p class="pg">${esc(pg)}</p></div></div><ul>${pts.map(([es,en])=>`<li>${esc(es)}<span lang="en">${esc(en)}</span></li>`).join('')}</ul><button class="reveal">Mostrar los ${pts.length} puntos</button><label><input type="checkbox" data-r="${i}"> Ya lo recuerdo</label></article>`).join('');
+const rCount=()=>{$('#rCount').textContent=`${rDone.size} de ${RM.length} recuadros recordados`;rgrid.querySelectorAll('.rc').forEach(c=>{const on=rDone.has(+c.dataset.r);c.classList.toggle('done',on);c.querySelector('input').checked=on})};
+rgrid.querySelectorAll('input').forEach(x=>x.onchange=()=>{const i=+x.dataset.r;x.checked?rDone.add(i):rDone.delete(i);store.set('dh_rem',[...rDone]);rCount()});
+rgrid.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.closest('.rc').classList.add('open'));
+$('#rMode').onclick=()=>{const on=!rgrid.classList.contains('recall');rgrid.classList.toggle('recall',on);rgrid.querySelectorAll('.rc').forEach(c=>c.classList.remove('open'));$('#rMode').setAttribute('aria-pressed',on);$('#rMode').textContent=on?'Mostrar todos los puntos':'Modo repaso: ocultar los puntos'};
+rCount();
 
 /* Vocabulary: [tema, término, term, definición, ejemplo ES, example EN] */
 const V=[

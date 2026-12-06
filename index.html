@@ -62,10 +62,10 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
 </style>
 <nav><div class="band" role="tablist">
   <button role="tab" data-t="learn" aria-selected="true">1. Entiende primero</button>
-  <button role="tab" data-t="remember" aria-selected="false">2. Para recordar</button>
-  <button role="tab" data-t="brain" aria-selected="false">3. Mapa del cerebro</button>
-  <button role="tab" data-t="vocab" aria-selected="false">4. Vocabulario</button>
-  <button role="tab" data-t="quiz" aria-selected="false">5. Quiz ES / EN</button>
+  <button role="tab" data-t="brain" aria-selected="false">2. Mapa del cerebro</button>
+  <button role="tab" data-t="vocab" aria-selected="false">3. Vocabulario</button>
+  <button role="tab" data-t="quiz" aria-selected="false">4. Quiz ES / EN</button>
+  <button role="tab" data-t="remember" aria-selected="false">5. Para recordar</button>
 </div></nav>
 
 <main>
@@ -107,35 +107,6 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
   </div>
 </section>
 
-<style>
-.rtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.rtools button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
-.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-@media(max-width:760px){.rgrid{grid-template-columns:1fr}}
-.rc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 6px 0 var(--line)}
-.rc.done{border-color:var(--leafd)}
-.rc .top{display:flex;gap:10px;align-items:flex-start}
-.rc .n{flex:none;width:36px;height:36px;border-radius:10px;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:18px}
-.rc.done .n{background:var(--leafd)}
-.rc h3{margin:0;font-size:21px;line-height:1.2}
-.rc .pg{margin:2px 0 0;font-size:13px}
-.rc ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
-.rc li{background:var(--bg);border-radius:12px;padding:9px 12px;border-left:4px solid var(--pink)}
-.rc li span{display:block;font-size:14px;color:var(--soft);font-style:italic;margin-top:2px}
-.rc .reveal{display:none;margin-top:12px;width:100%}
-.recall .rc ul{display:none}.recall .rc .reveal{display:block}
-.recall .rc.open ul{display:grid}.recall .rc.open .reveal{display:none}
-.rc label{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:32px}
-.rc input{width:20px;height:20px;accent-color:var(--leafd)}
-.rnote{font-size:14px;color:var(--soft);margin:18px 0 0}
-</style>
-<section id="remember" class="band" hidden>
-  <h2>Para recordar</h2>
-  <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras y con su traducción al inglés. Usa el modo repaso: intenta decir los puntos de memoria antes de mostrarlos.</p>
-  <div class="rtools"><button id="rMode" aria-pressed="false">Modo repaso: ocultar los puntos</button><span class="pill" id="rCount"></span></div>
-  <div class="rgrid" id="rgrid"></div>
-  <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
-</section>
 
 <style>
 .bgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -228,6 +199,36 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
   <div id="qBox"></div>
 </section>
 
+<style>
+.rtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.rtools button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media(max-width:760px){.rgrid{grid-template-columns:1fr}}
+.rc{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 6px 0 var(--line)}
+.rc.done{border-color:var(--leafd)}
+.rc .top{display:flex;gap:10px;align-items:flex-start}
+.rc .n{flex:none;width:36px;height:36px;border-radius:10px;background:var(--pink);color:#fff;display:grid;place-items:center;font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:18px}
+.rc.done .n{background:var(--leafd)}
+.rc h3{margin:0;font-size:21px;line-height:1.2}
+.rc .pg{margin:2px 0 0;font-size:13px}
+.rc ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.rc li{background:var(--bg);border-radius:12px;padding:9px 12px;border-left:4px solid var(--pink)}
+.rc li span{display:block;font-size:14px;color:var(--soft);font-style:italic;margin-top:2px}
+.rc .reveal{display:none;margin-top:12px;width:100%}
+.recall .rc ul{display:none}.recall .rc .reveal{display:block}
+.recall .rc.open ul{display:grid}.recall .rc.open .reveal{display:none}
+.rc label{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700;font-size:15px;cursor:pointer;min-height:32px}
+.rc input{width:20px;height:20px;accent-color:var(--leafd)}
+.rnote{font-size:14px;color:var(--soft);margin:18px 0 0}
+</style>
+<section id="remember" class="band" hidden>
+  <h2>Para recordar</h2>
+  <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras y con su traducción al inglés. Usa el modo repaso: intenta decir los puntos de memoria antes de mostrarlos.</p>
+  <div class="rtools"><button id="rMode" aria-pressed="false">Modo repaso: ocultar los puntos</button><span class="pill" id="rCount"></span></div>
+  <div class="rgrid" id="rgrid"></div>
+  <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
+</section>
+
 </main>
 
 <style>footer{color:var(--soft);font-size:14px}</style>
@@ -247,7 +248,7 @@ let auto=matchMedia('(prefers-reduced-motion: reduce)').matches?0:setInterval(tg
 board.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}});
 
 /* Tabs */
-const ids=['learn','remember','brain','vocab','quiz'];
+const ids=['learn','brain','vocab','quiz','remember'];
 const tabs=[...document.querySelectorAll('[role=tab]')];
 const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==t)};
 tabs.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t)}));

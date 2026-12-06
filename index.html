@@ -230,7 +230,7 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
   <p class="lead">En el capítulo 1, cada sección del libro termina con un recuadro «Para recordar». Aquí están las ideas de los 10 recuadros, explicadas con otras palabras.</p>
   <div class="vwrap">
     <div class="vview" id="vview" aria-live="polite"><div class="vtrack" id="vtrack"></div></div>
-    <div class="vctl"><button id="vUp" aria-label="Recuadro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l7 10H5z"/></svg></button><div class="vdots" id="vdots"></div><span class="vnum" id="vnum"></span><button id="vDown" aria-label="Recuadro siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18L5 8h14z"/></svg></button><button id="vPlay" aria-label="Pausar"></button></div>
+    <div class="vctl"><button id="vUp" aria-label="Recuadro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l7 10H5z"/></svg></button><div class="vdots" id="vdots"></div><span class="vnum" id="vnum"></span><button id="vDown" aria-label="Recuadro siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18L5 8h14z"/></svg></button></div>
   </div>
   <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
 </section>
@@ -449,19 +449,17 @@ const vtrack=$('#vtrack'),vview=$('#vview'),vdots=$('#vdots');
 const RC=['#e2245a','#2f8f5b','#c98a1c','#7b3fa0','#1f7fa8','#e0662b','#9c3d63','#3c6fd1','#5f8a3c','#c23a8a'];
 vtrack.innerHTML=RM.map(([t,pg,pts],i)=>`<article class="rc" data-r="${i}"><div class="top"><span class="n">${i+1}</span><div><h3>${esc(t)}</h3><p class="pg">${esc(pg)}</p></div></div><ul>${pts.map(([es])=>`<li>${esc(es)}</li>`).join('')}</ul></article>`).join('');
 vdots.innerHTML=RM.map((_,i)=>`<button data-i="${i}" aria-label="Recuadro ${i+1}" style="--c:${RC[i]}"></button>`).join('');
-const vcards=[...vtrack.children];let vi=0,vtimer=0,vplay=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vcards=[...vtrack.children];let vi=0;
 const vsize=()=>{if(!vview.clientWidth)return;const mh=Math.max(...vcards.map(c=>c.offsetHeight));vview.style.height=(mh+110)+'px';vgo(vi)};
 const vgo=k=>{vi=(k+RM.length)%RM.length;const c=vcards[vi],H=vview.clientHeight;let y=c.offsetTop-(H-c.offsetHeight)/2;if(c.offsetHeight>H-40)y=c.offsetTop-20;vtrack.style.transform=`translateY(${-Math.max(y,-H)}px)`;
  vcards.forEach((x,i)=>x.classList.toggle('on',i===vi));[...vdots.children].forEach((d,i)=>d.classList.toggle('on',i===vi));$('#vnum').textContent=`${vi+1}/${RM.length}`};
-const vstart=()=>{clearInterval(vtimer);vtimer=0;if(vplay&&!$('#remember').hidden)vtimer=setInterval(()=>vgo(vi+1),6500);$('#vPlay').innerHTML=vplay?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';$('#vPlay').setAttribute('aria-label',vplay?'Pausar':'Reproducir')};
+const vstart=()=>{};
 const vuser=k=>{vgo(k);vstart()};
 $('#vUp').onclick=()=>vuser(vi-1);$('#vDown').onclick=()=>vuser(vi+1);
-$('#vPlay').onclick=()=>{vplay=!vplay;vstart()};
 [...vdots.children].forEach(d=>d.onclick=()=>vuser(+d.dataset.i));
 vcards.forEach(c=>c.addEventListener('click',()=>{const i=+c.dataset.r;if(i!==vi)vuser(i)}));
 let ty=null;vview.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 vview.addEventListener('touchend',e=>{if(ty===null)return;const d=e.changedTouches[0].clientY-ty;ty=null;if(Math.abs(d)>40)vuser(vi+(d<0?1:-1))});
-vview.addEventListener('mouseenter',()=>{clearInterval(vtimer);vtimer=0});vview.addEventListener('mouseleave',vstart);
 document.addEventListener('keydown',e=>{if($('#remember').hidden)return;if(e.key==='ArrowDown'){e.preventDefault();vuser(vi+1)}if(e.key==='ArrowUp'){e.preventDefault();vuser(vi-1)}});
 new ResizeObserver(vsize).observe(vview);
 tabs.forEach(b=>b.addEventListener('click',()=>setTimeout(()=>{vsize();vstart()},30)));

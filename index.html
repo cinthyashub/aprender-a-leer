@@ -204,7 +204,8 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
 .vview{position:relative;overflow:hidden;height:520px;touch-action:pan-x;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 .vtrack{display:grid;gap:18px;transition:transform .9s cubic-bezier(.22,.9,.25,1);will-change:transform}
 .vtrack .rc{opacity:.35;transform:scale(.95);transition:opacity .6s,transform .6s;cursor:pointer}
-.vtrack .rc.on{opacity:1;transform:none;cursor:default}
+.vtrack .rc.on{opacity:1;transform:none}
+.vhint{text-align:center;font-size:14px;font-weight:700;color:var(--soft);margin:8px 0 0}
 .vctl{display:flex;flex-direction:column;align-items:center;gap:8px}
 .vctl button{width:48px;padding:0}
 .vdots{display:flex;flex-direction:column;gap:6px;align-items:center}
@@ -232,6 +233,7 @@ h2{font-size:clamp(26px,4vw,32px);line-height:1.1;margin:0 0 6px}
     <div class="vview" id="vview" aria-live="polite"><div class="vtrack" id="vtrack"></div></div>
     <div class="vctl"><button id="vUp" aria-label="Recuadro anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6l7 10H5z"/></svg></button><div class="vdots" id="vdots"></div><span class="vnum" id="vnum"></span><button id="vDown" aria-label="Recuadro siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18L5 8h14z"/></svg></button></div>
   </div>
+  <p class="vhint">Haz clic en el recuadro para pasar al siguiente.</p>
   <p class="rnote">Los puntos están redactados con mis palabras a partir del libro, no copiados. Para el texto original, revisa la página indicada en cada tarjeta.</p>
 </section>
 
@@ -457,7 +459,7 @@ const vstart=()=>{};
 const vuser=k=>{vgo(k);vstart()};
 $('#vUp').onclick=()=>vuser(vi-1);$('#vDown').onclick=()=>vuser(vi+1);
 [...vdots.children].forEach(d=>d.onclick=()=>vuser(+d.dataset.i));
-vcards.forEach(c=>c.addEventListener('click',()=>{const i=+c.dataset.r;if(i!==vi)vuser(i)}));
+vcards.forEach(c=>c.addEventListener('click',()=>{const i=+c.dataset.r;vuser(i===vi?vi+1:i)}));
 let ty=null;vview.addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 vview.addEventListener('touchend',e=>{if(ty===null)return;const d=e.changedTouches[0].clientY-ty;ty=null;if(Math.abs(d)>40)vuser(vi+(d<0?1:-1))});
 document.addEventListener('keydown',e=>{if($('#remember').hidden)return;if(e.key==='ArrowDown'){e.preventDefault();vuser(vi+1)}if(e.key==='ArrowUp'){e.preventDefault();vuser(vi-1)}});
